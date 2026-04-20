@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Focus - Sales Engineer</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #2ecc71;
+    --yellow: #f39c12;
+    --red: #e74c3c;
+    --muted: #6b7280;
+    --text: #e8eaf0;
+    --text2: #b0b8cc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    padding: 28px 24px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+  }
+  .header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+  .header p  { color: var(--text2); font-size: 0.85rem; margin-top: 4px; }
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    color: var(--text2);
+  }
+
+  /* ── KPI Row ── */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .kpi .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+  .kpi .value { font-size: 2rem; font-weight: 700; line-height: 1; }
+  .kpi .sub   { font-size: 0.75rem; color: var(--text2); margin-top: 5px; }
+  .kpi.red   .value { color: var(--red); }
+  .kpi.green .value { color: var(--green); }
+  .kpi.yellow .value { color: var(--yellow); }
+  .kpi.blue  .value { color: var(--accent); }
+
+  /* ── Section titles ── */
+  .section-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Grid layout ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  /* ── Deal cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: #4a5280; }
+  .card.overdue { border-left: 3px solid var(--red); }
+  .card.active  { border-left: 3px solid var(--green); }
+  .card.tentative { border-left: 3px solid var(--yellow); }
+  .card.prospect { border-left: 3px solid var(--accent2); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .deal-name { font-size: 1rem; font-weight: 600; }
+  .tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .tag.overdue   { background: rgba(231,76,60,0.15);  color: var(--red); }
+  .tag.active    { background: rgba(46,204,113,0.15); color: var(--green); }
+  .tag.tentative { background: rgba(243,156,18,0.15); color: var(--yellow); }
+  .tag.prospect  { background: rgba(124,92,252,0.15); color: var(--accent2); }
+
+  .card-meta { display: flex; flex-direction: column; gap: 6px; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 0.8rem; }
+  .meta-label { color: var(--muted); }
+  .meta-value { color: var(--text2); font-weight: 500; }
+  .meta-value.highlight { color: var(--text); }
+
+  .effort-bar-wrap { margin-top: 12px; }
+  .effort-bar-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .effort-bar { height: 5px; background: var(--surface2); border-radius: 10px; overflow: hidden; }
+  .effort-fill { height: 100%; border-radius: 10px; }
+  .effort-fill.red    { background: var(--red); }
+  .effort-fill.yellow { background: var(--yellow); }
+  .effort-fill.green  { background: var(--green); }
+  .effort-fill.blue   { background: var(--accent); }
+  .effort-fill.purple { background: var(--accent2); }
+
+  /* ── Calendar ── */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .cal-day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 140px;
+  }
+  .cal-day.today { border-color: var(--accent); }
+  .cal-day-header {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .cal-day-header span { display: block; font-size: 1.2rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .cal-day-header span.today-num { color: var(--accent); }
+  .cal-event {
+    font-size: 0.72rem;
+    padding: 5px 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .cal-event.client  { background: rgba(79,142,247,0.15); color: #7ab4ff; border-left: 2px solid var(--accent); }
+  .cal-event.internal { background: rgba(107,114,128,0.12); color: var(--text2); border-left: 2px solid var(--muted); }
+  .cal-event.prep     { background: rgba(243,156,18,0.12); color: #f9c74f; border-left: 2px solid var(--yellow); }
+  .cal-event.time { font-size: 0.66rem; opacity: 0.7; }
+
+  /* ── Slack section ── */
+  .slack-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .slack-info { flex: 1; }
+  .slack-client { font-size: 0.9rem; font-weight: 600; margin-bottom: 3px; }
+  .slack-detail { font-size: 0.76rem; color: var(--text2); }
+  .slack-date { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+
+  /* ── Effort donut ── */
+  .effort-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .effort-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .effort-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .effort-name { font-size: 0.82rem; flex: 1; }
+  .effort-pct { font-size: 0.8rem; font-weight: 700; color: var(--text2); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2,1fr); }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .cal-grid { grid-template-columns: 1fr; }
+  }
+
+  .section-wrap { margin-bottom: 28px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; color: var(--text2);
+    margin-top: 8px; margin-right: 4px;
+  }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .icon { font-size: 1em; }
+  .footer { text-align: center; font-size: 0.72rem; color: var(--muted); padding-top: 20px; border-top: 1px solid var(--border); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<div class="header">
+  <div>
+    <h1>📊 Weekly Focus - Sales Engineer</h1>
+    <p>Juan Diego Vásconez · Sales Engineer Norte · Semana del 20 – 26 de abril, 2026</p>
+  </div>
+  <div class="badge">🔄 Generado el lun 20 abr 2026</div>
+</div>
+
+<!-- ══════════ KPIs ══════════ -->
+<div class="kpis">
+  <div class="kpi red">
+    <div class="label">Deals vencidos</div>
+    <div class="value">4</div>
+    <div class="sub">Natura · Rica · BPD · ARCA MX</div>
+  </div>
+  <div class="kpi green">
+    <div class="label">Activos en plazo</div>
+    <div class="value">2</div>
+    <div class="sub">Estafeta · Paquetexpress</div>
+  </div>
+  <div class="kpi yellow">
+    <div class="label">Nuevos proyectos</div>
+    <div class="value">2</div>
+    <div class="sub">Overhaul · Sigma Alimentos</div>
+  </div>
+  <div class="kpi blue">
+    <div class="label">Reuniones esta semana</div>
+    <div class="value">6</div>
+    <div class="sub">2 con clientes · 2 internas · 2 demos</div>
+  </div>
+</div>
+
+<!-- ══════════ DEALS ══════════ -->
+<div class="section-wrap">
+  <div class="section-title">🗂 Proyectos activos y estados</div>
+  <div class="grid-3">
+
+    <!-- Estafeta -->
+    <div class="card active">
+      <div class="card-header">
+        <div class="deal-name">Estafeta</div>
+        <div class="tag active">✅ En curso</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de apoyo</span><span class="meta-value highlight">Discovery</span></div>
+        <div class="meta-row"><span class="meta-label">Cierre tentativo</span><span class="meta-value">29 abr 2026</span></div>
+        <div class="meta-row"><span class="meta-label">Días restantes</span><span class="meta-value highlight" style="color:var(--green)">9 días</span></div>
+        <div class="meta-row"><span class="meta-label">Esfuerzo SE</span><span class="meta-value">Alto – sesión vie 24</span></div>
+      </div>
+      <div class="effort-bar-wrap">
+        <div class="effort-bar-label"><span>Esfuerzo semanal</span><span>Alto</span></div>
+        <div class="effort-bar"><div class="effort-fill blue" style="width:80%"></div></div>
+      </div>
+      <div>
+        <span class="pill"><span class="pill-dot" style="background:var(--yellow)"></span>Prep miérc 22</span>
+        <span class="pill"><span class="pill-dot" style="background:var(--accent)"></span>Sesión vie 24</span>
+      </div>
+    </div>
+
+    <!-- Paquetexpress -->
+    <div class="card active">
+      <div class="card-header">
+        <div class="deal-name">Paquetexpress</div>
+        <div class="tag active">✅ En curso</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de apoyo</span><span class="meta-value highlight">Implementaciones</span></div>
+        <div class="meta-row"><span class="meta-label">Cierre tentativo</span><span class="meta-value">30 abr 2026</span></div>
+        <div class="meta-row"><span class="meta-label">Días restantes</span><span class="meta-value highlight" style="color:var(--green)">10 días</span></div>
+        <div class="meta-row"><span class="meta-label">Esfuerzo SE semanal</span><span class="meta-value">0.3 – 0.5x</span></div>
+      </div>
+      <div class="effort-bar-wrap">
+        <div class="effort-bar-label"><span>Esfuerzo semanal</span><span>Medio</span></div>
+        <div class="effort-bar"><div class="effort-fill green" style="width:40%"></div></div>
+      </div>
+      <div>
+        <span class="pill"><span class="pill-dot" style="background:var(--green)"></span>Solicitud: 24 mar</span>
+      </div>
+    </div>
+
+    <!-- Banco Popular Dominicano -->
+    <div class="card overdue">
+      <div class="card-header">
+        <div class="deal-name">Banco Popular Dom.</div>
+        <div class="tag overdue">⚠️ Vencido</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de apoyo</span><span class="meta-value highlight">Simulaciones</span></div>
+        <div class="meta-row"><span class="meta-label">Cierre tentativo</span><span class="meta-value">7 abr 2026</span></div>
+        <div class="meta-row"><span class="meta-label">Vencido hace</span><span class="meta-value highlight" style="color:var(--red)">13 días</span></div>
+        <div class="meta-row"><span class="meta-label">Solicitado por</span><span class="meta-value">Azalea</span></div>
+      </div>
+      <div class="effort-bar-wrap">
+        <div class="effort-bar-label"><span>Actividad reciente</span><span>Sim hoy</span></div>
+        <div class="effort-bar"><div class="effort-fill red" style="width:60%"></div></div>
+      </div>
+      <div>
+        <span class="pill"><span class="pill-dot" style="background:var(--red)"></span>SIM hoy lun 12–13h</span>
+      </div>
+    </div>
+
+    <!-- ARCA MX -->
+    <div class="card overdue">
+      <div class="card-header">
+        <div class="deal-name">Licitación ARCA MX</div>
+        <div class="tag overdue">⚠️ Vencido</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de apoyo</span><span class="meta-value highlight">Simulaciones</span></div>
+        <div class="meta-row"><span class="meta-label">Cierre tentativo</span><span class="meta-value">13 abr 2026</span></div>
+        <div class="meta-row"><span class="meta-label">Vencido hace</span><span class="meta-value highlight" style="color:var(--red)">7 días</span></div>
+        <div class="meta-row"><span class="meta-label">Esfuerzo SE (ARCA BBOX)</span><span class="meta-value">0.5x/sem</span></div>
+      </div>
+      <div class="effort-bar-wrap">
+        <div class="effort-bar-label"><span>Esfuerzo semanal</span><span>Medio-alto</span></div>
+        <div class="effort-bar"><div class="effort-fill red" style="width:50%"></div></div>
+      </div>
+      <div>
+        <span class="pill"><span class="pill-dot" style="background:var(--red)"></span>Sin reunión esta semana</span>
+      </div>
+    </div>
+
+    <!-- Natura -->
+    <div class="card overdue">
+      <div class="card-header">
+        <div class="deal-name">Natura</div>
+        <div class="tag overdue">⚠️ Vencido</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de apoyo</span><span class="meta-value highlight">Discovery</span></div>
+        <div class="meta-row"><span class="meta-label">Cierre tentativo</span><span class="meta-value">31 mar 2026</span></div>
+        <div class="meta-row"><span class="meta-label">Vencido hace</span><span class="meta-value highlight" style="color:var(--red)">20 días</span></div>
+        <div class="meta-row"><span class="meta-label">Esfuerzo SE</span><span class="meta-value">Sin carga asignada</span></div>
+      </div>
+      <div class="effort-bar-wrap">
+        <div class="effort-bar-label"><span>Urgencia</span><span>Alta</span></div>
+        <div class="effort-bar"><div class="effort-fill red" style="width:90%"></div></div>
+      </div>
+      <div>
+        <span class="pill"><span class="pill-dot" style="background:var(--red)"></span>Requiere seguimiento urgente</span>
+      </div>
+    </div>
+
+    <!-- Pasteurizadora Rica -->
+    <div class="card overdue">
+      <div class="card-header">
+        <div class="deal-name">Pasteurizadora Rica</div>
+        <div class="tag overdue">⚠️ Vencido</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de apoyo</span><span class="meta-value highlight">Simulaciones</span></div>
+        <div class="meta-row"><span class="meta-label">Cierre tentativo</span><span class="meta-value">6 abr 2026</span></div>
+        <div class="meta-row"><span class="meta-label">Vencido hace</span><span class="meta-value highlight" style="color:var(--red)">14 días</span></div>
+        <div class="meta-row"><span class="meta-label">Solicitado por</span><span class="meta-value">Valeria</span></div>
+      </div>
+      <div class="effort-bar-wrap">
+        <div class="effort-bar-label"><span>Urgencia</span><span>Alta</span></div>
+        <div class="effort-bar"><div class="effort-fill red" style="width:70%"></div></div>
+      </div>
+      <div>
+        <span class="pill"><span class="pill-dot" style="background:var(--red)"></span>Sin actividad reciente</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Prospects row -->
+  <div class="section-title">🔭 Nuevos proyectos esta semana</div>
+  <div class="grid-2">
+    <div class="card prospect">
+      <div class="card-header">
+        <div class="deal-name">Overhaul</div>
+        <div class="tag prospect">🔭 Nuevo proyecto</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de reunión</span><span class="meta-value highlight">IA Meeting</span></div>
+        <div class="meta-row"><span class="meta-label">Fecha</span><span class="meta-value">Mar 21 abr · 10:00–11:00</span></div>
+        <div class="meta-row"><span class="meta-label">Contactos</span><span class="meta-value">Teddy Will, Michelissaim Sánchez</span></div>
+        <div class="meta-row"><span class="meta-label">Organiza</span><span class="meta-value">David Anaya</span></div>
+      </div>
+      <div><span class="pill"><span class="pill-dot" style="background:var(--accent2)"></span>Primera sesión</span></div>
+    </div>
+    <div class="card prospect">
+      <div class="card-header">
+        <div class="deal-name">Sigma Alimentos</div>
+        <div class="tag prospect">🔭 Nuevo proyecto</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-row"><span class="meta-label">Tipo de reunión</span><span class="meta-value highlight">Demo / SimpliRoute</span></div>
+        <div class="meta-row"><span class="meta-label">Fecha</span><span class="meta-value">Mar 21 abr · 12:00–13:00</span></div>
+        <div class="meta-row"><span class="meta-label">Contactos</span><span class="meta-value">R. Salceda, L. Gallardo</span></div>
+        <div class="meta-row"><span class="meta-label">Organiza</span><span class="meta-value">David Anaya + Numaris</span></div>
+      </div>
+      <div><span class="pill"><span class="pill-dot" style="background:var(--accent2)"></span>Primera sesión</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CALENDARIO ══════════ -->
+<div class="section-wrap">
+  <div class="section-title">📅 Calendario semanal · 20 – 24 abr</div>
+  <div class="cal-grid">
+
+    <!-- Lun 20 -->
+    <div class="cal-day today">
+      <div class="cal-day-header">Lunes<span class="today-num">20 ★</span></div>
+      <div class="cal-event internal">
+        <div class="time">10:00 – 11:00</div>
+        Weekly del Norte
+      </div>
+      <div class="cal-event internal">
+        <div class="time">11:00 – 11:30</div>
+        1:1 Juan / David
+      </div>
+      <div class="cal-event client">
+        <div class="time">12:00 – 13:00</div>
+        SIM · Banco Popular Dom.
+      </div>
+    </div>
+
+    <!-- Mar 21 -->
+    <div class="cal-day">
+      <div class="cal-day-header">Martes<span>21</span></div>
+      <div class="cal-event client">
+        <div class="time">10:00 – 11:00</div>
+        IA Meeting · Overhaul
+      </div>
+      <div class="cal-event client">
+        <div class="time">12:00 – 13:00</div>
+        SimpliRoute + Sigma Alimentos
+      </div>
+    </div>
+
+    <!-- Mié 22 -->
+    <div class="cal-day">
+      <div class="cal-day-header">Miércoles<span>22</span></div>
+      <div class="cal-event prep">
+        <div class="time">14:00 – 16:00</div>
+        🛠 Prep Estafeta<br><span style="font-size:0.68rem;opacity:0.7">Geo-ref · Ecatepec · Cancún</span>
+      </div>
+    </div>
+
+    <!-- Jue 23 -->
+    <div class="cal-day">
+      <div class="cal-day-header">Jueves<span>23</span></div>
+      <div style="font-size:0.75rem;color:var(--muted);padding-top:8px;">Sin reuniones agendadas</div>
+    </div>
+
+    <!-- Vie 24 -->
+    <div class="cal-day">
+      <div class="cal-day-header">Viernes<span>24</span></div>
+      <div class="cal-event internal">
+        <div class="time">16:00 – 16:30</div>
+        1:1 Juan / David
+      </div>
+      <div class="cal-event client">
+        <div class="time">17:00 – 18:00</div>
+        [Tentativo] Estafeta<br><span style="font-size:0.68rem;opacity:0.7">Resultados preliminares POC</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SE EFFORT ══════════ -->
+<div class="section-wrap">
+  <div class="section-title">⚖️ Esfuerzo SE – Capacidad semanal (Notion)</div>
+  <div class="grid-2">
+    <div>
+      <div class="effort-grid">
+        <div class="effort-item">
+          <div class="effort-dot" style="background:#4f8ef7"></div>
+          <div class="effort-name">Estafeta</div>
+          <div class="effort-pct">~1.0x</div>
+        </div>
+        <div class="effort-item">
+          <div class="effort-dot" style="background:#2ecc71"></div>
+          <div class="effort-name">Ragasa</div>
+          <div class="effort-pct">0.5x</div>
+        </div>
+        <div class="effort-item">
+          <div class="effort-dot" style="background:#f39c12"></div>
+          <div class="effort-name">Paquete Express</div>
+          <div class="effort-pct">0.3–0.5x</div>
+        </div>
+        <div class="effort-item">
+          <div class="effort-dot" style="background:#e74c3c"></div>
+          <div class="effort-name">ARCA BBOX</div>
+          <div class="effort-pct">0.5x</div>
+        </div>
+        <div class="effort-item">
+          <div class="effort-dot" style="background:#7c5cfc"></div>
+          <div class="effort-name">Unilever MX</div>
+          <div class="effort-pct">0.2x</div>
+        </div>
+        <div class="effort-item">
+          <div class="effort-dot" style="background:#6b7280"></div>
+          <div class="effort-name">Natura</div>
+          <div class="effort-pct">Sin asignar</div>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;">
+      <div style="font-size:0.82rem;color:var(--text2);margin-bottom:14px;font-weight:600;">Insight de esfuerzo vs. prioridad</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:rgba(231,76,60,0.08);border:1px solid rgba(231,76,60,0.2);border-radius:8px;padding:10px 14px;font-size:0.78rem;color:#f0a0a0;">
+          🔴 <strong>Natura vencida (20d)</strong> pero sin carga SE asignada en Notion. Requiere atención urgente.
+        </div>
+        <div style="background:rgba(243,156,18,0.08);border:1px solid rgba(243,156,18,0.2);border-radius:8px;padding:10px 14px;font-size:0.78rem;color:#f9d874;">
+          🟡 <strong>Estafeta</strong> está consumiendo el mayor bloque de tiempo esta semana (prep + sesión). Alta prioridad correcta.
+        </div>
+        <div style="background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:10px 14px;font-size:0.78rem;color:#92bfff;">
+          🔵 <strong>Martes 21</strong> muy cargado: 2 sesiones de prospectos consecutivas. Prepara brief para ambas con anticipación.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SLACK HELPDESK ══════════ -->
+<div class="section-wrap">
+  <div class="section-title">💬 Solicitudes #helpdesk-sales-engineer-norte</div>
+  <div class="slack-item" style="border-left:3px solid var(--red)">
+    <div class="slack-info">
+      <div class="slack-client">🆕 Estafeta</div>
+      <div class="slack-detail">Discovery · Solicitado hoy por JD · Cierre tent: 29 abr</div>
+    </div>
+    <div class="slack-date" style="color:var(--accent)">Hoy</div>
+  </div>
+  <div class="slack-item" style="border-left:3px solid var(--red)">
+    <div class="slack-info">
+      <div class="slack-client">Natura</div>
+      <div class="slack-detail">Discovery · Solicitado 26 mar · Cierre tent: 31 mar (vencido 20d)</div>
+    </div>
+    <div class="slack-date" style="color:var(--red)">26 mar</div>
+  </div>
+  <div class="slack-item" style="border-left:3px solid var(--red)">
+    <div class="slack-info">
+      <div class="slack-client">Pasteurizadora Rica</div>
+      <div class="slack-detail">Simulaciones · Solicitado 25 mar por Valeria · Cierre tent: 6 abr (vencido 14d)</div>
+    </div>
+    <div class="slack-date" style="color:var(--red)">25 mar</div>
+  </div>
+  <div class="slack-item" style="border-left:3px solid var(--red)">
+    <div class="slack-info">
+      <div class="slack-client">Banco Popular Dominicano</div>
+      <div class="slack-detail">Simulaciones · Solicitado 25 mar por Azalea · Cierre tent: 7 abr (vencido 13d) · SIM hoy</div>
+    </div>
+    <div class="slack-date" style="color:var(--red)">25 mar</div>
+  </div>
+  <div class="slack-item" style="border-left:3px solid var(--muted)">
+    <div class="slack-info">
+      <div class="slack-client">Paquetexpress</div>
+      <div class="slack-detail">Implementaciones · Solicitado 24 mar por JD · Cierre tent: 30 abr</div>
+    </div>
+    <div class="slack-date">24 mar</div>
+  </div>
+  <div class="slack-item" style="border-left:3px solid var(--red)">
+    <div class="slack-info">
+      <div class="slack-client">Licitación ARCA MX</div>
+      <div class="slack-detail">Simulaciones · Solicitado 24 mar por JD · Cierre tent: 13 abr (vencido 7d)</div>
+    </div>
+    <div class="slack-date" style="color:var(--red)">24 mar</div>
+  </div>
+</div>
+
+<div class="footer">
+  Generado automáticamente por Claude · Fuentes: Slack #helpdesk-sales-engineer-norte · Google Calendar · Notion SE Capacity Planning<br>
+  Para regenerar, vuelve a ejecutar este flujo en Cowork
+</div>
+
+</body>
+</html>
